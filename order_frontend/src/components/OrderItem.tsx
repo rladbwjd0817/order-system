@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import type { FavoriteProduct, Product, OrderItemState } from '../types';
 import { WIDTH_PRESETS, LENGTH_PRESETS } from '../constants';
 import SizeSelector from './SizeSelector';
@@ -15,91 +14,6 @@ interface OrderItemProps {
   disabled: boolean;
 }
 
-const styles: Record<string, CSSProperties> = {
-  card: {
-    background: '#fff',
-    border: '1.5px solid #c8e6c9',
-    borderRadius: 12,
-    padding: '20px 24px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 20,
-  },
-  header: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  itemTitle: { fontSize: 16, fontWeight: 700, color: '#1b5e20' },
-  removeBtn: {
-    background: 'none',
-    border: '1.5px solid #ef9a9a',
-    borderRadius: 6,
-    color: '#c62828',
-    padding: '4px 10px',
-    fontSize: 13,
-    cursor: 'pointer',
-    transition: 'all 0.15s',
-  },
-  fieldGroup: { display: 'flex', flexDirection: 'column', gap: 8 },
-  fieldLabel: { fontSize: 14, fontWeight: 600, color: '#1b5e20' },
-  radioGroup: { display: 'flex', flexWrap: 'wrap', gap: 8 },
-  radioLabel: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 4,
-    padding: '6px 12px',
-    borderRadius: 20,
-    border: '1.5px solid #c8e6c9',
-    cursor: 'pointer',
-    fontSize: 14,
-    transition: 'all 0.15s',
-    userSelect: 'none',
-  },
-  radioLabelActive: {
-    backgroundColor: '#2e7d32',
-    borderColor: '#2e7d32',
-    color: '#fff',
-  },
-  radio: { display: 'none' },
-  otherBtn: {
-    padding: '6px 14px',
-    borderRadius: 20,
-    border: '1.5px dashed #81c784',
-    background: 'none',
-    color: '#2e7d32',
-    fontSize: 13,
-    cursor: 'pointer',
-    transition: 'all 0.15s',
-  },
-  otherBtnActive: {
-    background: '#e8f5e9',
-    borderColor: '#2e7d32',
-  },
-  select: {
-    marginTop: 8,
-    padding: '9px 12px',
-    border: '1.5px solid #a5d6a7',
-    borderRadius: 8,
-    fontSize: 14,
-    color: '#1b5e20',
-    background: '#fff',
-    outline: 'none',
-    width: '100%',
-    maxWidth: 300,
-  },
-  rollsInput: {
-    padding: '9px 12px',
-    border: '1.5px solid #a5d6a7',
-    borderRadius: 8,
-    fontSize: 14,
-    width: 100,
-    outline: 'none',
-    color: '#1b5e20',
-  },
-  divider: { borderTop: '1px solid #e8f5e9', margin: '0 -24px' },
-};
-
 export default function OrderItem({
   index, item, favoriteProducts, allProducts, onLoadAllProducts,
   onRemove, onChange, canRemove, disabled,
@@ -114,32 +28,37 @@ export default function OrderItem({
   }
 
   return (
-    <div style={styles.card}>
-      <div style={styles.header}>
-        <span style={styles.itemTitle}>주문 {index + 1}</span>
+    <section className="item-card">
+      <header className="item-card__header">
+        <div className="item-card__index">
+          <span className="item-card__badge">{index + 1}</span>
+          주문 항목
+        </div>
         {canRemove && (
-          <button style={styles.removeBtn} onClick={onRemove} disabled={disabled}>
+          <button
+            type="button"
+            className="item-card__remove"
+            onClick={onRemove}
+            disabled={disabled}
+          >
             삭제
           </button>
         )}
-      </div>
-
-      <hr style={styles.divider} />
+      </header>
 
       {/* 제품명 */}
-      <div style={styles.fieldGroup}>
-        <span style={styles.fieldLabel}>제품명</span>
-        <div style={styles.radioGroup}>
+      <div className="field">
+        <span className="field__label">제품명</span>
+        <div className="chips">
           {favoriteProducts.map(p => {
             const isActive = !item.useOther && item.favoriteCode === p.productCode;
             return (
               <label
                 key={p.productCode}
-                style={{ ...styles.radioLabel, ...(isActive ? styles.radioLabelActive : {}) }}
+                className={`chip${isActive ? ' chip--active' : ''}`}
               >
                 <input
                   type="radio"
-                  style={styles.radio}
                   name={`product-${item.id}`}
                   disabled={disabled}
                   checked={isActive}
@@ -151,28 +70,31 @@ export default function OrderItem({
           })}
           <button
             type="button"
-            style={{ ...styles.otherBtn, ...(item.useOther ? styles.otherBtnActive : {}) }}
+            className={`chip chip--other${item.useOther ? ' chip--active' : ''}`}
             onClick={handleUseOther}
             disabled={disabled}
           >
-            다른 제품 주문하기
+            + 다른 제품
           </button>
         </div>
+
         {item.useOther && (
-          <select
-            style={styles.select}
-            value={item.otherCode}
-            onChange={e => onChange({ otherCode: e.target.value })}
-            disabled={disabled}
-          >
-            <option value="">제품 선택</option>
-            {allProducts === null && <option disabled>불러오는 중...</option>}
-            {allProducts?.map(p => (
-              <option key={p.productCode} value={p.productCode}>
-                {p.displayName}
-              </option>
-            ))}
-          </select>
+          <div className="field__custom">
+            <select
+              className="select"
+              value={item.otherCode}
+              onChange={e => onChange({ otherCode: e.target.value })}
+              disabled={disabled}
+            >
+              <option value="">제품을 선택해 주세요</option>
+              {allProducts === null && <option disabled>불러오는 중...</option>}
+              {allProducts?.map(p => (
+                <option key={p.productCode} value={p.productCode}>
+                  {p.displayName}
+                </option>
+              ))}
+            </select>
+          </div>
         )}
       </div>
 
@@ -205,18 +127,21 @@ export default function OrderItem({
       />
 
       {/* 롤 수 */}
-      <div style={styles.fieldGroup}>
-        <span style={styles.fieldLabel}>롤 수</span>
-        <input
-          type="number"
-          min={1}
-          placeholder="수량 입력"
-          value={item.rolls}
-          onChange={e => onChange({ rolls: e.target.value })}
-          style={styles.rollsInput}
-          disabled={disabled}
-        />
+      <div className="field">
+        <span className="field__label">롤 수</span>
+        <div className="input-with-suffix">
+          <input
+            type="number"
+            min={1}
+            placeholder="수량"
+            value={item.rolls}
+            onChange={e => onChange({ rolls: e.target.value })}
+            className="input input--rolls"
+            disabled={disabled}
+          />
+          <span className="input-with-suffix__suffix">롤</span>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
